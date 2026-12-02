@@ -14,7 +14,7 @@ public class RecognizedMapsChecker {
 
     public static List<String> checkMapListValidity() {
         final String MAPCYCLE_TXT = "maps/mapcycle.txt";
-        final String MAIN_MAPS_YAML = "../shared_resources/maps.yaml";
+        final String MAIN_MAPS_YAML = "resources/maps.yaml";
 
         IO.println("Comparing: \n" +
                 "mapcycle.txt: " + MAPCYCLE_TXT + "\n" +

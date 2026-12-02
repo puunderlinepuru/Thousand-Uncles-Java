@@ -103,11 +103,11 @@ public class RabbitEventListenerProd implements RabbitEventListener{
         }
 
 //        System.out.println("JSON node: " + eventNode.toPrettyString());
-        String eventName = eventNode.get("event_name").asText();
+        String eventName = eventNode.get("event_name").asString();
         long eventTick = eventNode.get("tick").asLong();
         ObjectNode eventData = (ObjectNode) eventNode.get("event_data");
 //      TODO figure out what .asText is now
-        String serverName = serverNamesByIP.get(eventNode.get("srv").asText());
+        String serverName = serverNamesByIP.get(eventNode.get("srv").asString());
         AppNotifications.RUNserver.RUN_EVENT_INFO(eventName + " on " + serverName);
 
         switch (eventName){
@@ -139,7 +139,7 @@ public class RabbitEventListenerProd implements RabbitEventListener{
                 onTeamplayRoundWinHandle(serverName, eventTick, eventData);
                 break;
             case "game_end":
-                onGameEndHandle(serverName);
+                onGameEndHandle(serverName, eventData);
                 break;
         }
     }
@@ -208,8 +208,15 @@ public class RabbitEventListenerProd implements RabbitEventListener{
         AppNotifications.RUNserver.RUN_EVENT_INFO("Round finished on " + serverName);
     }
 
-    private void onGameEndHandle(String serverName){
+    private void onGameEndHandle(String serverName, ObjectNode eventData){
         String serverID = serverIDs.get(serverName);
+
+        String activeModifiers = eventData.get("active_modifiers").asString();
+        if (activeModifiers.isEmpty()){
+            mapSessionTrackingService.dropSession(serverName);
+            return;
+        }
+
         try{
             mapSessionTrackingService.handleGameEnd(serverID, serverName);
         } catch (Exception e) {

@@ -18,10 +18,10 @@ public class GlobalConfigThings {
 
     @Bean
     public List<String> mapNames(){
-        return (List<String>) YAMLHandler.yamlRead("shared_resources/maps.yaml").get("maps");
+        return (List<String>) YAMLHandler.yamlRead("resources/maps.yaml").get("maps");
     }
     @Bean
     public Map<String, String> mapSuffixes(){
-        return (Map<String, String>) YAMLHandler.yamlRead("shared_resources/maps.yaml").get("map_suffixes");
+        return (Map<String, String>) YAMLHandler.yamlRead("resources/maps.yaml").get("map_suffixes");
     }
 }

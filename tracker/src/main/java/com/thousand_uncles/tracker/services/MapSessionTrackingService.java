@@ -224,7 +224,6 @@ public class MapSessionTrackingService {
 
         AppNotifications.RUNserver.RUN_EVENT_INFO("Session on " + serverName+ " ended with time" + session.getFinalTime());
 
-//        activeSessions.remove(serverName);
         restartSession(serverName);
         String chatMessage = "Your time: " + timeHumanFormat;
         rabbitActionsService.sendToCommand(serverID, "PrintToChatAll", chatMessage);

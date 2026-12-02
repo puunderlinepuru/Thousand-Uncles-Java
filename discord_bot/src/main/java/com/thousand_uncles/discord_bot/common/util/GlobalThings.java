@@ -43,13 +43,6 @@ public class GlobalThings {
         currentlyGaming = (MessageChannel) server.getChannelById(Snowflake.of(CURRENTLY_GAMING_CHANNEL_ID)).block();
     }
 
-    private static final List<String> mapIDS = (List<String>) YAMLHandler.yamlRead("shared_resources/maps.yaml").get("maps");
-    private static final Map<String, String> mapSuffixes = (Map<String, String>) YAMLHandler.yamlRead("shared_resources/maps.yaml").get("map_suffixes");
-
-    public static List<String> getMapIDS() {return mapIDS;}
-
-    public static Map<String, String> getMapSuffixes() {return mapSuffixes;}
-
     public static Random getRand() {return rand;}
 
     public static boolean isAppLocked() {
@@ -75,6 +68,4 @@ public class GlobalThings {
     public static MessageChannel getCurrentlyGaming() {
         return currentlyGaming;
     }
-
-    public static ObjectMapper getObjectMapper() {return objectMapper;}
 }
