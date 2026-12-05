@@ -1,15 +1,8 @@
 package com.thousand_uncles.discord_bot.listeners.discord;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.thousand_uncles.data.models.uncletopia.AnyPercentMapRecordEntry;
-import com.thousand_uncles.data.models.common.ConfirmWorthyMapRecordEntry;
 import com.thousand_uncles.discord_bot.config.BotConfig;
 import com.thousand_uncles.discord_bot.fun_stuff.Roulette;
-import com.thousand_uncles.discord_bot.common.util.AppNotifications;
-import com.thousand_uncles.discord_bot.util.DiscordBotResponseFormatter;
+import com.thousand_uncles.discord_bot.services.RabbitActionsService;
 import com.thousand_uncles.discord_bot.common.util.GlobalThings;
 import discord4j.common.util.Snowflake;
 import discord4j.core.GatewayDiscordClient;
@@ -19,7 +12,6 @@ import discord4j.core.event.domain.interaction.SelectMenuInteractionEvent;
 import discord4j.core.event.domain.message.ReactionAddEvent;
 import discord4j.core.object.component.ActionRow;
 import discord4j.core.object.component.Button;
-import discord4j.core.object.component.SelectMenu;
 import discord4j.core.object.entity.Member;
 import discord4j.core.object.entity.Message;
 import discord4j.core.object.entity.Role;
@@ -30,9 +22,6 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 @SuppressWarnings("unused")
@@ -55,10 +44,11 @@ public class InteractionListenerProd {
     String EU_ROLE_ID;
     String AU_ROLE_ID;
     String ASIA_ROLE_ID;
+    @Autowired
+    private RabbitActionsService rabbitActionsService;
 
     public InteractionListenerProd(GatewayDiscordClient client, BotConfig botConfig) {
         this.client = client;
-        System.out.println("InteractionListener initialized");
         REGION_ROLE_MESSAGE_ID = botConfig.getRegion_role_message_id();
         ADMI_ROLE_ID = botConfig.getAdmi_role_id();
         SERVER_ID = botConfig.getServer_id();
@@ -69,11 +59,11 @@ public class InteractionListenerProd {
 
         client.on(ButtonInteractionEvent.class, this::onButton).subscribe();
 
-//        client.on(SelectMenuInteractionEvent.class, this::onSelectMenu).subscribe();
+        client.on(SelectMenuInteractionEvent.class, this::onSelectMenu).subscribe();
 
         client.on(ReactionAddEvent.class, this::onReaction).subscribe();
 
-        client.on(Event.class, this::onGeneralEvent).subscribe();
+//        client.on(Event.class, this::onGeneralEvent).subscribe();
     }
 
     public Mono<Void> onGeneralEvent(Event event){
@@ -99,47 +89,18 @@ public class InteractionListenerProd {
         return Mono.empty();
     }
 
-//    TODO relay to data controller
-    /*public Mono<Void> onSelectMenu (SelectMenuInteractionEvent event){
-        MapRecordServiceOnline mapRecordServiceOnline = applicationContext.getBean(MapRecordServiceOnline.class);
+    public Mono<Void> onSelectMenu (SelectMenuInteractionEvent event){
 
-        System.out.println("select menu");
         String selectedOption = event.getValues().getFirst();
         String customID = event.getCustomId();
-        System.out.println("selectedOption: " + selectedOption + "\n" +
-                "customID: " + customID);
 
-        if (customID.startsWith("check") || customID.startsWith("update")){
-            String[] parts = customID.split("-");
-            String command = parts[0];
-            String mapName = parts[1];
-            int mapID = GlobalThings.getMapIDS().indexOf(mapName);
-
-            AppNotifications.Discord.DISCORD_INTERACTION_INFO(" looking for " + selectedOption + "% category for " + mapName);
-
-
-            ManualIndexedMapRecordEntry gotMap;
-            gotMap = mapRecordServiceOnline.getRecord(mapID, selectedOption);
-            if (gotMap == null){
-                return mapNotFoundResponse(event);
-            }
-            return foundMapResponse(event, gotMap, selectedOption);
-        }
+        IO.println("Select Menu ID: " + customID);
 
         if(customID.startsWith("roulette")){
             return Roulette.handleSet(event, selectedOption);
         }
-
-//        Looking for map time
-        ManualIndexedMapRecordEntry gotMap = mapRecordServiceOnline.getRecord(GlobalThings.getMapIDS().indexOf(selectedOption), customID);
-        System.out.println("found map " + gotMap.getMap_name());
-
-        assert event.getMessage().isPresent();
-        System.out.println(event.getMessage().get().getChannel().block());
-        event.edit().withContent(DiscordBotResponseFormatter.mapRecordToMessageContent(gotMap)).withComponents().block();
-
         return Mono.empty();
-    }*/
+    }
 
     public Mono<Void> onReaction(ReactionAddEvent event){
         Message message = event.getMessage().block();
@@ -216,6 +177,10 @@ public class InteractionListenerProd {
                     .then(event.deferEdit());
         } else {
             GlobalThings.setPets(pets);
+            if (event.getMessage().isEmpty()){
+                return event.reply()
+                        .withContent("Error getting message");
+            }
             return event.getMessage().get()
                     .edit()
                     .withContentOrNull("You have hit the rock tax. Pet me meow \n" +
@@ -226,23 +191,6 @@ public class InteractionListenerProd {
                     .then(event.deferEdit());
         }
     }
-
-    /*private Mono<Void> foundMapResponse(SelectMenuInteractionEvent event, ManualIndexedMapRecordEntry foundMap, String recordCategory){
-        AppNotifications.Discord.DISCORD_INTERACTION_INFO("Found Map");
-        List<String> availableToCheckCategories = botConfig.getAvailable_categories().getCheck();
-        List<SelectMenu.Option> availableCategoriesOptions = new ArrayList<>(List.of());
-        for (int i = 0; i < availableToCheckCategories.size(); i++) {
-            availableCategoriesOptions.add(i, SelectMenu.Option.of(availableToCheckCategories.get(i), availableToCheckCategories.get(i)));
-        }
-        return event.edit()
-                .withEphemeral(true)
-                .withContent("Record for " + foundMap.getMap_name() + " - " + recordCategory + ":\n" +
-                        DiscordBotResponseFormatter.mapRecordToMessageContent(foundMap) + "\n " +
-                        "Other categories:")
-                .withComponents(ActionRow.of(
-                        SelectMenu.of("check-" + foundMap.getMap_name(), availableCategoriesOptions)
-                                .withMaxValues(1)));
-    }*/
 
     private Mono<Void> mapNotFoundResponse(SelectMenuInteractionEvent event){
         return event.reply()

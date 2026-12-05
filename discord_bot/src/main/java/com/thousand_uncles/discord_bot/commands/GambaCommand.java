@@ -25,8 +25,6 @@ public class GambaCommand implements SlashCommand{
     @Override
     public Mono<Void> handle(ChatInputInteractionEvent event) {
         return Roulette.getRouletteMenu(event);
-
-//        return Roulette.Rolls.rollStraightUp()
     }
 
 
