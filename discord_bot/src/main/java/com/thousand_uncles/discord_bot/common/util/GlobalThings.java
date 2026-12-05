@@ -8,8 +8,6 @@ import discord4j.core.object.entity.Guild;
 import discord4j.core.object.entity.channel.MessageChannel;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-import java.util.Map;
 import java.util.Random;
 
 //TODO REMOVE.  There's Autowired GlobalThings, DOn't need this one.
@@ -20,14 +18,8 @@ public class GlobalThings {
     private static int pets = 0;
     private static MessageChannel theCave;
     private static MessageChannel currentlyGaming;
-    private static final ObjectMapper objectMapper = new ObjectMapper();
-
-    GatewayDiscordClient client;
-    BotConfig botConfig;
 
     GlobalThings(GatewayDiscordClient client, BotConfig botConfig){
-        this.client = client;
-        this.botConfig = botConfig;
 
 
         System.out.println("Generating random sequence seed...");

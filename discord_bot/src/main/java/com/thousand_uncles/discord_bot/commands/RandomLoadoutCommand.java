@@ -1,7 +1,10 @@
 package com.thousand_uncles.discord_bot.commands;
 
-import com.thousand_uncles.discord_bot.common.util.GlobalThings;
+import com.thousand_uncles.discord_bot.config.GlobalConfigThings;
 import discord4j.core.event.domain.interaction.ChatInputInteractionEvent;
+import discord4j.core.object.command.ApplicationCommandInteractionOption;
+import discord4j.core.object.command.ApplicationCommandInteractionOptionValue;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
@@ -11,7 +14,8 @@ public class RandomLoadoutCommand implements SlashCommand {
     String[][][] items;
     String[] classes = {"Scout", "Soldier", "Pyro", "Demo", "Heavy", "Engineer", "Medic", "Sniper", "Spy"};
 
-
+    @Autowired
+    GlobalConfigThings globalConfigThings;
 
     RandomLoadoutCommand(){
 
@@ -25,7 +29,7 @@ public class RandomLoadoutCommand implements SlashCommand {
 
 // Soldier
         items[1] = new String[3][];
-        items[1][0] = new String[] {"Rocket Launcher", "Original", "Air Strike", "Beggar's Bazooka", "Black Box", "Cow Mangler 500", "Direct Hit", "Liberty Launcher", "Rocket Jumper"};
+        items[1][0] = new String[] {"Rocket Launcher", "Original", "Air Strike", "Beggar's Bazooka", "Black Box", "Cow Mangler 5", "Direct Hit", "Liberty Launcher", "Rocket Jumper"};
         items[1][1] = new String[] {"Shotgun", "Battalion's Backup", "Buff Banner", "Concheror", "Gunboats", "Mantreads", "Panic Attack", "Reserve Shooter", "Righteous Bison"};
         items[1][2] = new String[] {"Shovel", "Disciplinary Action", "Equalizer", "Escape Plan", "Half-Zatoichi", "Market Gardener", "Pain Train"};
 
@@ -81,25 +85,43 @@ public class RandomLoadoutCommand implements SlashCommand {
     @Override
     public Mono<Void> handle(ChatInputInteractionEvent event) {
 
+        String userInput = event.getOption("class")
+                .flatMap(ApplicationCommandInteractionOption::getValue)
+                .map(ApplicationCommandInteractionOptionValue::asString)
+                .map(String::toLowerCase)
+                .orElse(null);
+
 //        Class
-        int tf2_class = GlobalThings.getRand().nextInt(9);
+        int tf2_class = processClass(userInput);
         String response = "You're playing:\n" + classes[tf2_class];
 
 //        Primary
-        int n = GlobalThings.getRand().nextInt(items[tf2_class][0].length);
+        int n = globalConfigThings.getRand().nextInt(items[tf2_class][0].length);
         response += "\n Primary: " + items[tf2_class][0][n];
 
 //        Secondary
-        n = GlobalThings.getRand().nextInt(items[tf2_class][1].length);
+        n = globalConfigThings.getRand().nextInt(items[tf2_class][1].length);
         response += "\n Secondary: " + items[tf2_class][1][n];
 
 //        Melee
-        n = GlobalThings.getRand().nextInt(items[tf2_class][2].length);
+        n = globalConfigThings.getRand().nextInt(items[tf2_class][2].length);
         response += "\n Melee: " + items[tf2_class][2][n];
 
 
         return event.reply()
                 .withEphemeral(true)
                 .withContent(response);
+    }
+
+    private int processClass(String userInput){
+        if (userInput == null){
+            return globalConfigThings.getRand().nextInt(9);
+        }
+        for (int i = 0; i < classes.length; i++){
+            if (userInput.equals(classes[i].toLowerCase())){
+                return i;
+            }
+        }
+        return globalConfigThings.getRand().nextInt(9);
     }
 }
