@@ -5,7 +5,7 @@ SCRIPT_PATH=$( cd "$(dirname "${BASH_SOURCE[0]}")" ; pwd -P )
 cd $SCRIPT_PATH || exit
 cd ../
 SOURCE_FILE="shared_resources/maps.yaml"
-TARGET_DIRS=("dashboard/shared_resources" "data_controller/shared_resources" "discord_bot/shared_resources" "google_api_handler/shared_resources" "tracker/shared_resources")
+TARGET_DIRS=("dashboard/shared_resources" "data_controller/shared_resources" "discord_bot/resources" "google_api_handler/shared_resources" "tracker/shared_resources")
 
 # Check if source file exists
 if [[ ! -f "$SOURCE_FILE" ]]; then

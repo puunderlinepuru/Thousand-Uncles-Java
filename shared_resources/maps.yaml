@@ -113,6 +113,18 @@ maps: #Their IDs in database correspond to indexes in this file. - CP_ALTITUDE =
   - ctf_frosty
   - ctf_helltrain
   - cp_snowplow
+  - ctf_helltrain_event
+  - pl_dustbowl
+  - ctf_haarp
+  - ctf_doublecross_event
+  - cp_powerhouse
+  - ctf_sawmill
+  - pl_harpyhills
+  - cp_burghausen
+  - sd_doomsday
+  - pl_enclosure
+  - cp_coldfront
+  - ctf_altitude
 
 map_suffixes:
   cp_amaranth_rc1b: cp_amaranth
@@ -154,7 +166,7 @@ map_suffixes:
   pl_fountain_b3: pl_fountain
   pl_greenwood_b6: pl_greenwood
   pl_guzzle_b19b: pl_guzzle
-  pl_harpyhills_b4: pl_harpyhills
+  pl_harpyhills_b8: pl_harpyhills
   pl_haste_b1: pl_haste
   pl_haywire_rc5: pl_haywire
   pl_highwood_b19: pl_highwood
@@ -170,3 +182,4 @@ map_suffixes:
   pl_vesper_b4: pl_vesper
   pl_vigil_rc10: pl_vigil
   pl_yokohama_b5a: pl_yokohama
+  pl_enclosure_final: pl_enclosure

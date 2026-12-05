@@ -1,4 +1,12 @@
 {
   "name": "random_loadout",
-  "description": "Generates a random loadout of items present in tf2"
+  "description": "Generates a random loadout of items present in tf2",
+  "options": [
+    {
+      "name": "class",
+      "description": "You can randomize loadout for the class you want and not random one",
+      "type": 3,
+      "required": false
+    }
+  ]
 }

@@ -1,12 +1,13 @@
 package com.thousand_uncles.discord_bot.listeners.discord;
 
 import com.thousand_uncles.discord_bot.fun_stuff.Roulette;
-import com.thousand_uncles.discord_bot.common.util.GlobalThings;
 import com.thousand_uncles.discord_bot.common.models.Pair;
 import com.thousand_uncles.discord_bot.common.models.Triple;
 import discord4j.core.GatewayDiscordClient;
 import discord4j.core.event.domain.interaction.ModalSubmitInteractionEvent;
 import discord4j.core.object.component.*;
+import discord4j.core.object.entity.channel.MessageChannel;
+import discord4j.core.spec.InteractionApplicationCommandCallbackReplyMono;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
@@ -35,40 +36,29 @@ public class ModalListenerProd {
     }
 
     private Mono<Void> rouletteHandle(ModalSubmitInteractionEvent event, String[] customIdParts){
-        System.out.println("got submission:");
-        switch (customIdParts[1]){
-            case "straightup":
-                return RouletteSubmissionsHandlers.straightUpSubmission(event);
-            case "splitbet":
-                return RouletteSubmissionsHandlers.splitBetSubmission(event);
-            case "streetbet":
-                return RouletteSubmissionsHandlers.streetBetSubmission(event);
-            case "cornerbet":
-                return RouletteSubmissionsHandlers.cornerBetSubmission(event);
-            case "sixlinebet":
-                return RouletteSubmissionsHandlers.sixLineBetSubmission(event);
-            case "redorblackbet":
-                return RouletteSubmissionsHandlers.redOrBlackSubmission(event);
-            case "oddorevenbet":
-                return RouletteSubmissionsHandlers.oddOrEvenSubmission(event);
-            case "loworhigh":
-                return RouletteSubmissionsHandlers.lowOrHighSubmission(event);
-            case "dozens":
-                return RouletteSubmissionsHandlers.dozensSubmission(event);
-            case "columns":
-                return RouletteSubmissionsHandlers.columnsSubmission(event);
-
-        }
+        return switch (customIdParts[1]) {
+            case "straightup" -> RouletteSubmissionsHandlers.straightUpSubmission(event);
+            case "splitbet" -> RouletteSubmissionsHandlers.splitBetSubmission(event);
+            case "streetbet" -> RouletteSubmissionsHandlers.streetBetSubmission(event);
+            case "cornerbet" -> RouletteSubmissionsHandlers.cornerBetSubmission(event);
+            case "sixlinebet" -> RouletteSubmissionsHandlers.sixLineBetSubmission(event);
+            case "redorblackbet" -> RouletteSubmissionsHandlers.redOrBlackSubmission(event);
+            case "oddorevenbet" -> RouletteSubmissionsHandlers.oddOrEvenSubmission(event);
+            case "loworhigh" -> RouletteSubmissionsHandlers.lowOrHighSubmission(event);
+            case "dozens" -> RouletteSubmissionsHandlers.dozensSubmission(event);
+            case "columns" -> RouletteSubmissionsHandlers.columnsSubmission(event);
+            default ->
             /*List<ICanBeUsedInContainerComponent> firstComponents = new ArrayList<>();
             firstComponents.add(TextDisplay.of(String.format("Comments: %s", "comments")));
 
 
             Container container = Container.of(firstComponents);
 
-            return event.reply(InteractionApplicationCommandCallbackSpec.builder().addComponent(container).build());*/
+            return event.reply(InteractionApplicationCommandCallbackSpec.builder().addComReplyponent(container).build());*/
 
-        System.out.println("original interaction: " + event.getInteraction().getMessage().get().getContent());
-        return Mono.empty();
+                    Mono.empty();
+        };
+
     }
 
     private static class RouletteSubmissionsHandlers{
@@ -102,7 +92,7 @@ public class ModalListenerProd {
             }
             Triple<Integer, Boolean, String> rollResult = Roulette.Rolls.rollStraightUp(betNumber, stake);
             event.deferReply();
-            return betOutput(user, betType, String.valueOf(betNumber), rollResult);
+            return betOutput(event, user, betType, String.valueOf(betNumber), rollResult);
         }
 
         private static Mono<Void> splitBetSubmission(ModalSubmitInteractionEvent event){
@@ -140,7 +130,7 @@ public class ModalListenerProd {
             }
             Triple<Integer, Boolean, String> rollResult = Roulette.Rolls.rollSplitBet(betNumbers, stake);
             event.deferReply();
-            return betOutput(user, betType, String.valueOf(betNumbers), rollResult);
+            return betOutput(event, user, betType, String.valueOf(betNumbers), rollResult);
         }
 
         private static Mono<Void> streetBetSubmission(ModalSubmitInteractionEvent event){
@@ -176,7 +166,7 @@ public class ModalListenerProd {
 
             Triple<Integer, Boolean, String> rollResult = Roulette.Rolls.rollStreetBet(numbers, stake);
             event.deferReply();
-            return betOutput(user, betType, numbers.toString(), rollResult);
+            return betOutput(event, user, betType, numbers.toString(), rollResult);
         }
 
         private static Mono<Void> cornerBetSubmission(ModalSubmitInteractionEvent event){
@@ -217,7 +207,7 @@ public class ModalListenerProd {
 
             Triple<Integer, Boolean, String> rollResult = Roulette.Rolls.rollCornerBet(numbers, stake);
             event.deferReply();
-            return betOutput(user, betType, numbers.toString(), rollResult);
+            return betOutput(event, user, betType, numbers.toString(), rollResult);
         }
 
         private static Mono<Void> sixLineBetSubmission(ModalSubmitInteractionEvent event){
@@ -256,7 +246,7 @@ public class ModalListenerProd {
 
             Triple<Integer, Boolean, String> rollResult = Roulette.Rolls.rollSixLineBet(numbers, stake);
             event.reply();
-            return betOutput(user, betType, numbers.toString(), rollResult);
+            return betOutput(event, user, betType, numbers.toString(), rollResult);
         }
 
         private static Mono<Void> redOrBlackSubmission(ModalSubmitInteractionEvent event){
@@ -276,7 +266,7 @@ public class ModalListenerProd {
             }
             if (color.equals("red") | color.equals("black")){
                 Triple<Integer, Boolean, String> rollResult = Roulette.Rolls.rollRedOrBlack(color, stake);
-                return betOutput(user, betType, color, rollResult);
+                return betOutput(event, user, betType, color, rollResult);
             } else {
                 return event.reply()
                         .withEphemeral(true)
@@ -302,7 +292,7 @@ public class ModalListenerProd {
             if (oddOrEven.equals("odd") | oddOrEven.equals("even")){
                 Triple<Integer, Boolean, String> rollResult = Roulette.Rolls.rollOddOrEven(oddOrEven, stake);
                 event.deferReply();
-                return betOutput(user, betType, oddOrEven, rollResult);
+                return betOutput(event, user, betType, oddOrEven, rollResult);
             } else {
                 return event.reply()
                         .withEphemeral(true)
@@ -328,7 +318,7 @@ public class ModalListenerProd {
             if (lowOrHigh.equals("low") | lowOrHigh.equals("high")){
                 Triple<Integer, Boolean, String> rollResult = Roulette.Rolls.rollLowOrHigh(lowOrHigh, stake);
                 event.deferReply();
-                return betOutput(user, betType, lowOrHigh, rollResult);
+                return betOutput(event, user, betType, lowOrHigh, rollResult);
             } else {
                 return event.reply()
                         .withEphemeral(true)
@@ -366,7 +356,7 @@ public class ModalListenerProd {
             }
             Triple<Integer, Boolean, String> rollResult = Roulette.Rolls.rollDozens(dozens, stake);
             event.deferReply();
-            return betOutput(user, betType, String.valueOf(dozens), rollResult);
+            return betOutput(event, user, betType, String.valueOf(dozens), rollResult);
         }
 
         private static Mono<Void> columnsSubmission(ModalSubmitInteractionEvent event){
@@ -398,26 +388,33 @@ public class ModalListenerProd {
             }
             Triple<Integer, Boolean, String> rollResult = Roulette.Rolls.rollColumns(column, stake);
             event.deferReply();
-            return betOutput(user, betType, String.valueOf(column), rollResult);
+            return betOutput(event, user, betType, String.valueOf(column), rollResult);
         }
 
-        private static Mono<Void> numbersError(ModalSubmitInteractionEvent event){
-            return event.reply()
+        private static void numbersError(ModalSubmitInteractionEvent event){
+            event.reply()
                     .withEphemeral(true)
                     .withContent("Issue with number :p");
         }
 
-        private static Mono<Void> betOutput(String user, String betType, String bet, Triple<Integer, Boolean, String> rollResult){
+        private static Mono<Void> betOutput(ModalSubmitInteractionEvent event, String user, String betType, String bet, Triple<Integer, Boolean, String> rollResult){
+            MessageChannel eventChannel = event.getInteraction().getChannel().block();
+            if (eventChannel == null){
+                return event.edit()
+                        .withEphemeral(false)
+                        .withEmbeds()
+                        .withComponents()
+                        .withContent("Error fetching channel we're in");
+            }
             String betRollResultContent = user + "'s " + betType + " bet on: " + bet + "\n" +
                     "Rolled: " + rollResult.getFirst() + "\n";
+            InteractionApplicationCommandCallbackReplyMono replyMono;
             if (rollResult.getSecond()){
-                GlobalThings.getTheCave().createMessage()
-                        .withContent(betRollResultContent + Roulette.getContentW() + rollResult.getThird()).block();
+                eventChannel.createMessage(betRollResultContent + Roulette.getContentW() + rollResult.getThird()).block();
             } else {
-                GlobalThings.getTheCave().createMessage()
-                        .withContent(betRollResultContent + Roulette.getContentL() + rollResult.getThird()).block();
+                eventChannel.createMessage(betRollResultContent + Roulette.getContentL() + rollResult.getThird()).block();
             }
-            return Mono.empty();
+            return Roulette.resetRouletteMenu(event);
         }
     }
 }

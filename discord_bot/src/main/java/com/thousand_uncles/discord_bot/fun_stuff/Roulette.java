@@ -4,6 +4,7 @@ import com.thousand_uncles.discord_bot.common.util.GlobalThings;
 import com.thousand_uncles.discord_bot.common.models.Pair;
 import com.thousand_uncles.discord_bot.common.models.Triple;
 import discord4j.core.event.domain.interaction.ChatInputInteractionEvent;
+import discord4j.core.event.domain.interaction.ComponentInteractionEvent;
 import discord4j.core.event.domain.interaction.SelectMenuInteractionEvent;
 import discord4j.core.object.component.*;
 import discord4j.core.spec.EmbedCreateSpec;
@@ -141,7 +142,7 @@ public class Roulette {
     }
 
     @SuppressWarnings("unused")
-    public static Mono<Void> resetRouletteMenu(SelectMenuInteractionEvent event){
+    public static Mono<Void> resetRouletteMenu(ComponentInteractionEvent event){
         List<SelectMenu.Option> rouletteOptions = new ArrayList<>(List.of());
 
         for (int i = 0; i < 10; i++) {
@@ -186,7 +187,7 @@ public class Roulette {
         public static Mono<Void> setStraightUp(SelectMenuInteractionEvent event){
             return event.presentModal(InteractionPresentModalSpec.builder()
                     .title("Straight Up")
-                    .customId("roulette-straightup")
+                    .customId("roulette-straightup-"+event.getMessageId())
                     .addAllComponents(Arrays.asList(
                                     TextDisplay.of("Alright!"),
                                     Label.of("Number to bet on", TextInput.small("betNumber", 1,
