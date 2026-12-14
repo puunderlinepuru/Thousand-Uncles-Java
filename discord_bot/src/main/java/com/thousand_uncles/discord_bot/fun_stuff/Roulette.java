@@ -1,14 +1,15 @@
 package com.thousand_uncles.discord_bot.fun_stuff;
 
-import com.thousand_uncles.discord_bot.common.util.GlobalThings;
-import com.thousand_uncles.discord_bot.common.models.Pair;
-import com.thousand_uncles.discord_bot.common.models.Triple;
+import com.thousand_uncles.discord_bot.dto.Pair;
+import com.thousand_uncles.discord_bot.dto.Triple;
+import com.thousand_uncles.discord_bot.config.GlobalConfigThings;
 import discord4j.core.event.domain.interaction.ChatInputInteractionEvent;
 import discord4j.core.event.domain.interaction.ComponentInteractionEvent;
 import discord4j.core.event.domain.interaction.SelectMenuInteractionEvent;
 import discord4j.core.object.component.*;
 import discord4j.core.spec.EmbedCreateSpec;
 import discord4j.core.spec.InteractionPresentModalSpec;
+import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
 import java.util.ArrayList;
@@ -16,7 +17,14 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 
+@Component
 public class Roulette {
+
+    private static GlobalConfigThings globalConfigThings;
+
+    Roulette(GlobalConfigThings globalConfigThings){
+        Roulette.globalConfigThings = globalConfigThings;
+    }
 
     private static final List<Character> rouletteColors = Arrays.asList(
             'g', //0
@@ -417,7 +425,7 @@ public class Roulette {
         }
 
         private static int rollNumber(){
-            return GlobalThings.getRand().nextInt(37);
+            return globalConfigThings.getRand().nextInt(37);
         }
 
         private static String getPayout(String betType, String stake){

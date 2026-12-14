@@ -1,4 +1,4 @@
-package com.thousand_uncles.discord_bot.common.models;
+package com.thousand_uncles.discord_bot.dto;
 
 public class Pair<U, V> {
     /**

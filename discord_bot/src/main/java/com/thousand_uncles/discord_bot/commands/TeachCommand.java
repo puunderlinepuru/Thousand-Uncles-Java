@@ -1,6 +1,6 @@
 package com.thousand_uncles.discord_bot.commands;
 
-import com.thousand_uncles.discord_bot.common.util.YAMLHandler;
+import com.thousand_uncles.discord_bot.util.YAMLHandler;
 import discord4j.core.event.domain.interaction.ChatInputInteractionEvent;
 import discord4j.core.object.command.ApplicationCommandInteractionOption;
 import discord4j.core.object.command.ApplicationCommandInteractionOptionValue;

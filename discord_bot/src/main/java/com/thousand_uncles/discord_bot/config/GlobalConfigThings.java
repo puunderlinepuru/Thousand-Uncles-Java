@@ -17,8 +17,10 @@ import java.util.Random;
 public class GlobalConfigThings {
 
     private static Random rand;
-    private static MessageChannel theCave;
-    private static MessageChannel currentlyGaming;
+    private final MessageChannel theCave;
+    private final MessageChannel currentlyGaming;
+    private boolean appLocked = false;
+    private int pets = 0;
 
 
     GlobalConfigThings(GatewayDiscordClient client, BotConfig botConfig){
@@ -41,10 +43,12 @@ public class GlobalConfigThings {
     }
 
     @Bean
+    @SuppressWarnings("unchecked")
     public List<String> mapNames(){
         return (List<String>) YAMLHandler.yamlRead("resources/maps.yaml").get("maps");
     }
     @Bean
+    @SuppressWarnings("unchecked")
     public Map<String, String> mapSuffixes(){
         return (Map<String, String>) YAMLHandler.yamlRead("resources/maps.yaml").get("map_suffixes");
     }
@@ -62,5 +66,21 @@ public class GlobalConfigThings {
     @Bean
     public MessageChannel getCurrentlyGaming(){
         return currentlyGaming;
+    }
+
+    public int getPets() {
+        return pets;
+    }
+
+    public void setPets(int pets) {
+        this.pets = pets;
+    }
+
+    public void setAppLocked(boolean isIt) {
+        appLocked = isIt;
+    }
+
+    public boolean isAppLocked() {
+        return appLocked;
     }
 }

@@ -1,11 +1,12 @@
 package com.thousand_uncles.discord_bot.commands;
 
 import com.thousand_uncles.discord_bot.config.BotConfig;
-import com.thousand_uncles.discord_bot.common.util.AppNotifications;
+import com.thousand_uncles.discord_bot.util.AppNotifications;
 import com.thousand_uncles.discord_bot.config.GlobalConfigThings;
 import com.thousand_uncles.discord_bot.dto.ManualIndexedMapRecordEntry;
 import com.thousand_uncles.discord_bot.services.RabbitActionsService;
 import com.thousand_uncles.discord_bot.util.DiscordBotResponseFormatter;
+import discord4j.common.util.Snowflake;
 import discord4j.core.GatewayDiscordClient;
 import discord4j.core.event.domain.interaction.ChatInputInteractionEvent;
 import discord4j.core.event.domain.interaction.SelectMenuInteractionEvent;
@@ -107,7 +108,8 @@ public class CheckCommand implements SlashCommand {
                         client.on(SelectMenuInteractionEvent.class, interactionEvent ->
                                 Mono.justOrEmpty(interactionEvent.getInteraction().getMessage())
                                         .map(Message::getId)
-                                        .filter(selectMenuMessageId::equals)
+                                        .map(Snowflake::asString)
+                                        .filter(selectMenuMessageId.toString()::equals)
                                         .then(interactionEvent.reply(interactionEvent.getValues().toString()))
                         )
                 )

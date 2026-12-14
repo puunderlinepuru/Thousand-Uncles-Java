@@ -1,4 +1,4 @@
-package com.thousand_uncles.discord_bot.common.util;
+package com.thousand_uncles.discord_bot.util;
 
 public class AppNotifications {
 

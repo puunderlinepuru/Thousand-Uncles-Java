@@ -1,8 +1,8 @@
 package com.thousand_uncles.discord_bot.listeners.discord;
 
 import com.thousand_uncles.discord_bot.fun_stuff.Roulette;
-import com.thousand_uncles.discord_bot.common.models.Pair;
-import com.thousand_uncles.discord_bot.common.models.Triple;
+import com.thousand_uncles.discord_bot.dto.Pair;
+import com.thousand_uncles.discord_bot.dto.Triple;
 import discord4j.core.GatewayDiscordClient;
 import discord4j.core.event.domain.interaction.ModalSubmitInteractionEvent;
 import discord4j.core.object.component.*;

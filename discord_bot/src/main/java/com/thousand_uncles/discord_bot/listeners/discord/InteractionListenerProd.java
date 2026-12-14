@@ -1,9 +1,9 @@
 package com.thousand_uncles.discord_bot.listeners.discord;
 
 import com.thousand_uncles.discord_bot.config.BotConfig;
+import com.thousand_uncles.discord_bot.config.GlobalConfigThings;
 import com.thousand_uncles.discord_bot.fun_stuff.Roulette;
 import com.thousand_uncles.discord_bot.services.RabbitActionsService;
-import com.thousand_uncles.discord_bot.common.util.GlobalThings;
 import discord4j.common.util.Snowflake;
 import discord4j.core.GatewayDiscordClient;
 import discord4j.core.event.domain.Event;
@@ -34,6 +34,9 @@ public class InteractionListenerProd {
 
     @Autowired
     BotConfig botConfig;
+
+    @Autowired
+    GlobalConfigThings globalConfigThings;
 
     GatewayDiscordClient client;
 
@@ -164,19 +167,19 @@ public class InteractionListenerProd {
     private Mono<Void> petHandle(ButtonInteractionEvent event){
 
         System.out.println("a");
-        int pets = GlobalThings.getPets();
+        int pets = globalConfigThings.getPets();
         pets++;
         System.out.println("pets: " + pets);
         if (pets >= 10){
-            GlobalThings.setAppLocked(false);
-            GlobalThings.setPets(0);
+            globalConfigThings.setAppLocked(false);
+            globalConfigThings.setPets(0);
             return event.getMessage().get()
                     .edit()
                     .withContentOrNull("Good.")
                     .withComponents()
                     .then(event.deferEdit());
         } else {
-            GlobalThings.setPets(pets);
+            globalConfigThings.setPets(pets);
             if (event.getMessage().isEmpty()){
                 return event.reply()
                         .withContent("Error getting message");

@@ -1,4 +1,4 @@
-package com.thousand_uncles.discord_bot.common.util;
+package com.thousand_uncles.discord_bot.util;
 
 import java.io.ByteArrayOutputStream;
 import java.net.DatagramPacket;
@@ -23,7 +23,7 @@ public class ValveServerQueries {
     private static final byte A2S_PLAYER_RESPONSE = 0x44;
     private static final byte CHALLENGE_RESPONSE = 0x41;
 
-    public static void main(String[] args) throws Exception {
+    static void main(String[] args) throws Exception {
         makeQuety();
     }
 

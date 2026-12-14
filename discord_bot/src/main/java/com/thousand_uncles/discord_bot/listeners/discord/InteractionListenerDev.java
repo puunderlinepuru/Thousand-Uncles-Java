@@ -1,9 +1,7 @@
 package com.thousand_uncles.discord_bot.listeners.discord;
 
-import com.thousand_uncles.discord_bot.common.util.AppNotifications;
-import com.thousand_uncles.discord_bot.util.DiscordBotResponseFormatter;
+import com.thousand_uncles.discord_bot.config.GlobalConfigThings;
 import com.thousand_uncles.discord_bot.config.BotConfig;
-import com.thousand_uncles.discord_bot.common.util.GlobalThings;
 import discord4j.common.util.Snowflake;
 import discord4j.core.GatewayDiscordClient;
 import discord4j.core.event.domain.Event;
@@ -12,7 +10,6 @@ import discord4j.core.event.domain.interaction.SelectMenuInteractionEvent;
 import discord4j.core.event.domain.message.ReactionAddEvent;
 import discord4j.core.object.component.ActionRow;
 import discord4j.core.object.component.Button;
-import discord4j.core.object.component.SelectMenu;
 import discord4j.core.object.entity.Member;
 import discord4j.core.object.entity.Message;
 import discord4j.core.object.entity.Role;
@@ -22,7 +19,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
-import java.util.ArrayList;
 import java.util.List;
 
 // I HAVEN'T UPDATED IT IN A WHILE
@@ -37,6 +33,9 @@ public class InteractionListenerDev {
 
     @Autowired
     BotConfig botConfig;
+
+    @Autowired
+    GlobalConfigThings globalConfigThings;
 
     GatewayDiscordClient client;
 
@@ -204,20 +203,22 @@ public class InteractionListenerDev {
     private Mono<Void> petHandle(ButtonInteractionEvent event){
 
         System.out.println("a");
-        int pets = GlobalThings.getPets();
+        int pets = globalConfigThings.getPets();
         pets++;
         System.out.println("pets: " + pets);
+        Message message = event.getMessage().orElse(null);
+        if (message == null){return Mono.empty();}
         if (pets >= 10){
-            GlobalThings.setAppLocked(false);
-            GlobalThings.setPets(0);
-            return event.getMessage().get()
+            globalConfigThings.setAppLocked(false);
+            globalConfigThings.setPets(0);
+            return message
                     .edit()
                     .withContentOrNull("Good.")
                     .withComponents()
                     .then(event.deferEdit());
         } else {
-            GlobalThings.setPets(pets);
-            return event.getMessage().get()
+            globalConfigThings.setPets(pets);
+            return message
                     .edit()
                     .withContentOrNull("You have hit the rock tax. Pet me meow \n" +
                             "pet pet pet c:<\n" +

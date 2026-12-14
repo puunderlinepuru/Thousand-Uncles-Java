@@ -1,15 +1,19 @@
 package com.thousand_uncles.discord_bot.commands;
 
-import com.thousand_uncles.discord_bot.common.util.GlobalThings;
+import com.thousand_uncles.discord_bot.config.GlobalConfigThings;
 import discord4j.core.event.domain.interaction.ChatInputInteractionEvent;
 import discord4j.core.object.command.ApplicationCommandInteractionOption;
 import discord4j.core.object.command.ApplicationCommandInteractionOptionValue;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
 @SuppressWarnings("unused")
 @Component
 public class CoinFlipCommand implements SlashCommand {
+
+    @Autowired
+    GlobalConfigThings globalConfigThings;
 
     @Override
     public String getName() {
@@ -36,7 +40,7 @@ public class CoinFlipCommand implements SlashCommand {
                 .map(ApplicationCommandInteractionOptionValue::asString)
                 .orElse(null);
 
-        short rolled = (short) GlobalThings.getRand().nextInt(102);
+        short rolled = (short) globalConfigThings.getRand().nextInt(102);
 
         if (rolled > 50) {
 //            heads

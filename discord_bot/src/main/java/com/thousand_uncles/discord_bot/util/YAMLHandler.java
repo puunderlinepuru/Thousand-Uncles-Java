@@ -1,4 +1,4 @@
-package com.thousand_uncles.discord_bot.common.util;
+package com.thousand_uncles.discord_bot.util;
 
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.Yaml;

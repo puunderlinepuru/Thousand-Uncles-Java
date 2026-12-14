@@ -1,7 +1,7 @@
 package com.thousand_uncles.discord_bot.services;
 
 import com.thousand_uncles.discord_bot.config.BotConfig;
-import com.thousand_uncles.discord_bot.common.util.GlobalThings;
+import com.thousand_uncles.discord_bot.config.GlobalConfigThings;
 import com.thousand_uncles.discord_bot.fun_stuff.RandomDictionary;
 import discord4j.core.GatewayDiscordClient;
 import discord4j.core.object.entity.poll.PollAnswer;
@@ -18,12 +18,12 @@ import java.util.List;
 public class BotActionsService {
     GatewayDiscordClient client;
     BotConfig botConfig;
-    GlobalThings globalThings;
+    GlobalConfigThings globalConfigThings;
 
-    BotActionsService(GatewayDiscordClient client, BotConfig botConfig, GlobalThings globalThings){
+    BotActionsService(GatewayDiscordClient client, BotConfig botConfig, GlobalConfigThings globalConfigThings){
         this.client = client;
         this.botConfig = botConfig;
-        this.globalThings = globalThings;
+        this.globalConfigThings = globalConfigThings;
         signalSetup();
         setStatus();
     }
@@ -34,9 +34,9 @@ public class BotActionsService {
 
         assert client != null;
         if (READY_MESSAGE != null && !READY_MESSAGE.isEmpty()) {
-            globalThings.getTheCave().createMessage().withContent(READY_MESSAGE).block();
+            globalConfigThings.getTheCave().createMessage().withContent(READY_MESSAGE).block();
         } else {
-            globalThings.getTheCave().createMessage().withContent(RandomDictionary.getWisdom().orElse("")).block();
+            globalConfigThings.getTheCave().createMessage().withContent(RandomDictionary.getWisdom().orElse("")).block();
         }
     }
 
@@ -51,22 +51,19 @@ public class BotActionsService {
     }
 
     public void sendIntoCave(String message){
-        globalThings.getTheCave().createMessage(message).block();
+        globalConfigThings.getTheCave().createMessage(message).block();
     }
 
     public void sendIntoCurrentlyGaming(String message){
-        globalThings.getCurrentlyGaming().createMessage(message).block();
+        globalConfigThings.getCurrentlyGaming().createMessage(message).block();
     }
 
-    public void publishCurrentlyGamingPoll(int duration){
-        globalThings.getCurrentlyGaming().createPoll(
+    public void publishCurrentlyGamingPoll(String question, int duration, PollAnswer[] pollAnswers){
+        globalConfigThings.getCurrentlyGaming().createPoll(
                 PollCreateSpec.builder()
-                        .question("Test")
+                        .question(question)
                         .addAllAnswers(
-                                List.of(
-                                    PollAnswer.of("Yes"),
-                                    PollAnswer.of("No")
-                                )
+                                List.of(pollAnswers)
                         )
                         .duration(duration)
                         .allowMultiselect(false)
@@ -75,7 +72,7 @@ public class BotActionsService {
     }
 
     public void publishCavePoll(int duration){
-        globalThings.getTheCave().createPoll(
+        globalConfigThings.getTheCave().createPoll(
                 PollCreateSpec.builder()
                         .question("Test")
                         .addAllAnswers(

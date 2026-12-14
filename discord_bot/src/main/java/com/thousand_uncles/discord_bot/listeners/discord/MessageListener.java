@@ -1,10 +1,10 @@
 package com.thousand_uncles.discord_bot.listeners.discord;
 
+import com.thousand_uncles.discord_bot.config.GlobalConfigThings;
 import com.thousand_uncles.discord_bot.fun_stuff.Magic_8_ball;
 import com.thousand_uncles.discord_bot.fun_stuff.RandomDictionary;
 import com.thousand_uncles.discord_bot.fun_stuff.RandomNumberInRange;
 import com.thousand_uncles.discord_bot.config.BotConfig;
-import com.thousand_uncles.discord_bot.common.util.GlobalThings;
 import discord4j.common.util.Snowflake;
 import discord4j.core.GatewayDiscordClient;
 import discord4j.core.event.domain.message.MessageCreateEvent;
@@ -15,7 +15,7 @@ import discord4j.core.object.entity.Member;
 import discord4j.core.object.entity.Message;
 import discord4j.core.object.entity.User;
 import discord4j.core.spec.GuildMemberEditSpec;
-import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 import java.time.Duration;
@@ -27,6 +27,10 @@ import java.util.regex.Pattern;
 @Component
 @SuppressWarnings("unused")
 public class MessageListener {
+
+    @Autowired
+    GlobalConfigThings globalConfigThings;
+
     private final String THE_CAVE;
     private final String CURRENTLY_GAMING_CHANNEL_ID;
 
@@ -102,10 +106,9 @@ public class MessageListener {
             }
         }
         ]*/
-//        TODO Make custom polls?
         final String messageContent = message.getContent();
 
-        if(GlobalThings.isAppLocked()){
+        if(globalConfigThings.isAppLocked()){
             return Mono.empty();
         }
 
@@ -202,7 +205,7 @@ public class MessageListener {
     }
 
     private Mono<Void> petMessage(Message message){
-        GlobalThings.setAppLocked(true);
+        globalConfigThings.setAppLocked(true);
 
         return message.getChannel()
                 .flatMap(channel -> channel.createMessage()

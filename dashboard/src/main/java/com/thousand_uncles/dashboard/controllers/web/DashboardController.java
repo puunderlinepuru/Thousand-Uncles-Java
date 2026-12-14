@@ -10,7 +10,7 @@ import java.util.ArrayList;
 @Controller
 public class DashboardController {
 
-    private ArrayList<ManualIndexedMapRecordEntry> mapRecordArrayList = new ArrayList<>();
+    private final ArrayList<ManualIndexedMapRecordEntry> mapRecordArrayList = new ArrayList<>();
 
     public DashboardController(){
     }
@@ -34,7 +34,7 @@ public class DashboardController {
 
     @GetMapping("/social")
     public String index() {
-        return "client";
+        return "social";
     }
 }
 

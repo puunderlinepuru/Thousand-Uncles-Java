@@ -1,10 +1,19 @@
 package com.thousand_uncles.discord_bot.fun_stuff;
 
-import com.thousand_uncles.discord_bot.common.util.GlobalThings;
+import com.thousand_uncles.discord_bot.config.GlobalConfigThings;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+@Component
 public class Magic_8_ball {
+
+    private static GlobalConfigThings globalConfigThings;
+
+    Magic_8_ball(GlobalConfigThings globalConfigThings){
+        Magic_8_ball.globalConfigThings = globalConfigThings;
+    }
+    
     static final List<String> magic8Ball = List.of(
 //          Positive [8]
             "It is certain.",
@@ -33,7 +42,7 @@ public class Magic_8_ball {
     static final int magic8BallSize = 18;
 
     public static String getAnswers() {
-        int n = GlobalThings.getRand().nextInt(magic8BallSize);
+        int n = globalConfigThings.getRand().nextInt(magic8BallSize);
         return magic8Ball.get(n);
     }
 }

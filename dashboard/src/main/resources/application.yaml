@@ -4,7 +4,7 @@ spring:
 
   # Config file location
   config:
-    import: optional:file:../../../resources/config.yaml
+    import: optional:file:./resources/config.yml
 
   # DataSource Configuration
   datasource:
