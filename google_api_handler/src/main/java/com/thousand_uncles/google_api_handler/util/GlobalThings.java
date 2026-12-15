@@ -7,6 +7,7 @@ import java.util.List;
 
 @Component
 public class GlobalThings {
+//    TODO Move to Configuration GlobalConfigThings as well
     public enum GameServerCommand {
         PrintToChatAll,
         PrintCenterTextAll

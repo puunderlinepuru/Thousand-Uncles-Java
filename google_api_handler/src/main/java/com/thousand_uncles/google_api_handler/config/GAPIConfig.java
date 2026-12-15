@@ -10,7 +10,7 @@ public class GAPIConfig {
     GAPIConfig(){}
     private Api_Addresses api_addresses;
     public static class Api_Addresses {
-        private String discord_bot;
+        private String server_tracker;
         private String test;
 
         public String getTest() {
@@ -21,11 +21,11 @@ public class GAPIConfig {
             this.test = test;
         }
 
-        public String getDiscord_bot() {
-            return discord_bot;
+        public String getServer_tracker() {
+            return server_tracker;
         }
-        public void setDiscord_bot(String discord_bot) {
-            this.discord_bot = discord_bot;
+        public void setserver_tracker(String server_tracker) {
+            this.server_tracker = server_tracker;
         }
     }
     public Api_Addresses getApi_addresses() {return api_addresses;}

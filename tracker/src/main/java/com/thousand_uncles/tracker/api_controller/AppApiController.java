@@ -5,6 +5,7 @@ import com.thousand_uncles.data.models.run.TestRecord;
 import com.thousand_uncles.data.service.MapRecordServiceOnline;
 import com.thousand_uncles.tracker.dto.GamerDTO;
 import com.thousand_uncles.tracker.services.MapSessionTrackingService;
+import com.thousand_uncles.tracker.services.RabbitActionsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,6 +20,15 @@ public class AppApiController {
 
     @Autowired
     MapRecordServiceOnline mapRecordServiceOnline;
+
+    @Autowired
+    RabbitActionsService rabbitActionsService;
+
+    @PostMapping("print/{serverID}")
+    public String printMessageToServer(@PathVariable String serverID, @RequestBody String message){
+        rabbitActionsService.sendToCommand(serverID, "PrintCenterTextAll", message);
+        return "sent";
+    }
 
     @PostMapping("/set/{serverName}")
     public String startGameSession(@PathVariable String serverName, @RequestBody String mapName){

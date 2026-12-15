@@ -50,7 +50,6 @@ public class SpreadsheetsService {
                     .execute();
             System.out.printf("%d cells updated.\n", result.getUpdatedCells());
         } catch (GoogleJsonResponseException e) {
-            // TODO(developer) - handle error appropriately
             GoogleJsonError error = e.getDetails();
             if (error.getCode() == 404) {
                 System.out.printf("Spreadsheet not found with id '%s'.\n", spreadsheetId);

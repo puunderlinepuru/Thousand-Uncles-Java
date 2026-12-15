@@ -1,6 +1,6 @@
 gapi:
   api_addresses:
-    discord_bot: http://localhost:8082/api/bot/send/
+    server_tracker: http://localhost:8084/api/tracker/print/
 
   sheets:
     ids:
